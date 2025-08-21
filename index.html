@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrowdStrike RTR Bookmarklet Creator</title>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .scroll-hidden::-webkit-scrollbar {
+            display: none;
+        }
+        .scroll-hidden {
+            -ms-overflow-style: none; /* IE and Edge */
+            scrollbar-width: none; /* Firefox */
+        }
+        /* Custom styles for the drag handle */
+        .drag-handle {
+            cursor: grab;
+            touch-action: none;
+            background: transparent;
+            border: none;
+            padding: 0 0.5rem; /* px-2 */
+        }
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+        /* Style for the element being dragged */
+        .dragging {
+            opacity: 0.5;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        /* Style for active tab in help modal */
+        .active-tab {
+            border-color: #DC2626; /* red-600 */
+            color: #DC2626; /* red-600 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 p-4 sm:p-8 flex items-center justify-center min-h-screen">
+
+    <div class="bg-white p-6 sm:p-10 rounded-xl shadow-xl w-full max-w-2xl relative">
+        <!-- Header with Help Button -->
+        <div class="flex justify-between items-start mb-4">
+            <h1 class="text-3xl font-bold text-gray-900">CrowdStrike RTR Bookmarklet Creator</h1>
+            <button id="help-button" class="px-4 py-2 bg-gray-200 text-gray-800 font-semibold rounded-md hover:bg-gray-300 transition-colors shadow-sm">
+                Help
+            </button>
+        </div>
+        <p class="text-center text-gray-600 mb-8">
+            Create a custom bookmarklet to quickly execute your favorite commands.
+        </p>
+      
+        <!-- Help Modal -->
+        <div id="help-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 p-4 hidden">
+            <div class="bg-white p-6 rounded-xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto relative scroll-hidden">
+                <button id="close-help" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl font-bold" aria-label="Close help modal">&times;</button>
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">Help & Documentation</h2>
+              
+                <!-- Tabbed Content -->
+                <div class="mb-4 border-b border-gray-200">
+                    <ul class="flex flex-wrap -mb-px text-sm font-medium text-center" id="help-tabs" role="tablist">
+                        <li class="mr-2" role="presentation">
+                            <button id="tab-what-is" data-tab="what-is" role="tab" aria-controls="panel-what-is" aria-selected="true" class="inline-block p-4 border-b-2 rounded-t-lg">What is a Bookmarklet?</button>
+                        </li>
+                        <li class="mr-2" role="presentation">
+                            <button id="tab-how-to" data-tab="how-to" role="tab" aria-controls="panel-how-to" aria-selected="false" class="inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300">How to Use</button>
+                        </li>
+                        <li class="mr-2" role="presentation">
+                            <button id="tab-features" data-tab="features" role="tab" aria-controls="panel-features" aria-selected="false" class="inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300">Features</button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Tab Panels -->
+                <div id="tab-panels">
+                    <div id="panel-what-is" role="tabpanel" aria-labelledby="tab-what-is" class="tab-panel">
+                        <h3 class="font-semibold text-gray-800 mb-2">What is a Bookmarklet?</h3>
+                        <p class="text-gray-600 mb-4">A bookmarklet is a bookmark stored in a web browser that contains JavaScript code instead of a URL. When you click on the bookmark, it executes the code to perform a specific task on the current webpage.</p>
+                        <p class="text-gray-600 mb-4">Our tool helps you create a bookmarklet that will automatically insert a pre-defined command into the CrowdStrike RTR console and make it easy to run your most-used commands.</p>
+                    </div>
+                  
+                    <div id="panel-how-to" role="tabpanel" aria-labelledby="tab-how-to" class="tab-panel hidden">
+                        <h3 class="font-semibold text-gray-800 mb-2">How to Use This Tool</h3>
+                        <ol class="list-decimal list-inside text-gray-600 space-y-2">
+                            <li>Enter a **Short Name** for each command. This name will appear in the bookmarklet's dropdown menu.</li>
+                            <li>Enter the **Full Command** you want to execute in the CrowdStrike RTR console.</li>
+                            <li>Click the **Generate Bookmarklet** button.</li>
+                            <li>A box with the bookmarklet code will appear. You can either drag the CrowdStrike icon to your bookmarks bar or click the **Copy to Clipboard** button.</li>
+                            <li>Once saved, you can go to any CrowdStrike RTR session and click your new bookmarklet to run the commands.</li>
+                        </ol>
+                        <div class="flex justify-center mt-6">
+                            <img src="https://raw.githubusercontent.com/surbo/RTRCommands/main/helpbookmarklet.png" alt="An image showing the bookmarklet menu with Program Files, User List, and Clean Up commands." class="rounded-lg shadow-md max-w-full h-auto" onerror="this.style.display='none'">
+                        </div>
+                    </div>
+
+                    <div id="panel-features" role="tabpanel" aria-labelledby="tab-features" class="tab-panel hidden">
+                        <h3 class="font-semibold text-gray-800 mb-2">Features</h3>
+                        <ul class="list-disc list-inside text-gray-600 space-y-2">
+                            <li>**Easy Generation:** Create a bookmarklet with your custom commands in seconds.</li>
+                            <li>**Drag & Drop Reordering:** Easily reorder your commands by dragging the vertical ellipsis handle.</li>
+                            <li>**Load from Bookmarklet:** Paste an existing bookmarklet's code into the output box to load its commands for easy editing.</li>
+                            <li>**Debug Panel:** A collapsible section for advanced users to view raw and parsed data for troubleshooting.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Command Inputs Container -->
+        <div id="commands-container" class="space-y-4 mb-6">
+            <!-- Commands will be loaded from localStorage or added dynamically -->
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-8">
+            <button id="add-command" class="w-full sm:w-auto px-6 py-3 bg-gray-200 text-gray-800 font-semibold rounded-md hover:bg-gray-300 transition-colors shadow-sm">
+                Add Command
+            </button>
+            <button id="generate-button" class="w-full sm:w-auto px-6 py-3 bg-red-600 text-white font-semibold rounded-md hover:bg-red-700 transition-colors shadow-md">
+                Generate Bookmarklet
+            </button>
+        </div>
+      
+        <!-- Output Section -->
+        <div>
+            <label for="bookmarklet-output" class="block text-sm font-medium text-gray-700 mb-2">Generated Bookmarklet Code</label>
+            <textarea id="bookmarklet-output" rows="10" placeholder="Paste an old bookmarklet here to load your commands, or click 'Generate Bookmarklet' to create a new one." class="w-full p-4 border border-gray-300 bg-gray-50 rounded-md focus:outline-none font-mono text-xs overflow-auto scroll-hidden resize-none"></textarea>
+          
+            <div class="mt-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p id="copy-message" class="text-sm text-green-600 font-medium hidden">
+                    Copied!
+                </p>
+                <a id="drag-link" href="#" class="shadow-lg transition-transform hover:scale-110 hidden inline-block rounded-full" title="RTR Commands">
+                    <img src="https://styles.redditmedia.com/t5_3545p/styles/communityIcon_mkb0ux6p1yw51.png?width=96&height=96&frame=1&auto=webp&crop=96:96,smart&s=d186f838e234a03087a1f1a2de6fa683b39b3a3e" alt="CrowdStrike Falcon Icon" style="width: 32px; height: 32px; border-radius: 50%;" class="mb-0" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/32x32/E0E0E0/000000?text=CS';">
+                </a>
+                <div class="rounded-md">
+                    <button id="copy-button" class="w-full sm:w-auto px-6 py-3 bg-gray-700 text-white font-semibold rounded-md hover:bg-gray-800 transition-colors shadow-md hidden">
+                        Copy to Clipboard
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Debugging Section -->
+        <div class="mt-8 pt-6 border-t border-gray-300">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-900">Debugging Output</h2>
+                <button id="toggle-debug-button" class="px-4 py-2 text-sm bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition-colors shadow-sm">
+                    Show Debugging Output
+                </button>
+            </div>
+            <div id="debug-section" class="space-y-6 hidden">
+                <div id="debug-raw-text-container">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-2">Raw Decoded Text</h3>
+                    <pre id="debug-raw-text" class="w-full p-4 bg-gray-100 text-xs text-gray-800 border border-gray-300 rounded-md whitespace-pre-wrap break-words overflow-auto scroll-hidden"></pre>
+                </div>
+                <div id="debug-parsed-object-container">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-2">Parsed Commands Object</h3>
+                    <pre id="debug-parsed-object" class="w-full p-4 bg-gray-100 text-xs text-gray-800 border border-gray-300 rounded-md whitespace-pre-wrap break-words overflow-auto scroll-hidden"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Element References
+            const commandsContainer = document.getElementById('commands-container');
+            const addCommandButton = document.getElementById('add-command');
+            const generateButton = document.getElementById('generate-button');
+            const copyButton = document.getElementById('copy-button');
+            const bookmarkletOutput = document.getElementById('bookmarklet-output');
+            const copyMessage = document.getElementById('copy-message');
+            const dragLink = document.getElementById('drag-link');
+            const debugSection = document.getElementById('debug-section');
+            const toggleDebugButton = document.getElementById('toggle-debug-button');
+            const debugParsedObject = document.getElementById('debug-parsed-object');
+            const helpButton = document.getElementById('help-button');
+            const helpModal = document.getElementById('help-modal');
+            const closeHelpButton = document.getElementById('close-help');
+            const helpTabsContainer = document.getElementById('help-tabs');
+            const tabPanelsContainer = document.getElementById('tab-panels');
+
+            // State
+            let draggedItem = null;
+            let commandCount = 0;
+
+            // Initial placeholder commands
+            const initialCommands = [
+                { shortName: 'Program Files', command: 'cd "Program Files"' },
+                { shortName: 'User List', command: 'put "Users.ps1"' },
+                { shortName: 'Clean Up', command: 'runscript -CloudFile="CleanUp" -CommandLine=\'-TargetFolder "Backup"\'' }
+            ];
+
+            /**
+             * Saves the current commands from the UI to localStorage.
+             */
+            function saveCommands() {
+                const commandRows = document.querySelectorAll('.command-row');
+                const commands = Array.from(commandRows).map(row => {
+                    const shortNameInput = row.querySelector('input[id^="short-name-"]');
+                    const commandInput = row.querySelector('input[id^="command-"]');
+                    return {
+                        shortName: shortNameInput.value,
+                        command: commandInput.value
+                    };
+                });
+                localStorage.setItem('crowdstrikeCommands', JSON.stringify(commands));
+            }
+
+            /**
+             * Adds a new command input row to the UI.
+             * @param {string} shortName - The short name of the command.
+             * @param {string} command - The full command string.
+             * @param {string} placeholderShortName - Placeholder text for the short name input.
+             * @param {string} placeholderCommand - Placeholder text for the command input.
+             */
+            function addCommandRow(shortName = '', command = '', placeholderShortName = '', placeholderCommand = '') {
+                const newRow = document.createElement('div');
+                newRow.className = `command-row flex items-center flex-col sm:flex-row gap-4 p-2 rounded-md shadow-sm border border-gray-200 bg-white`;
+                newRow.draggable = true;
+                
+                const dragHandle = document.createElement('button');
+                dragHandle.className = 'drag-handle text-gray-400 text-2xl self-start sm:self-center';
+                dragHandle.innerHTML = '&#x22EE;'; // Vertical ellipsis
+                dragHandle.setAttribute('aria-label', 'Reorder command');
+
+                const shortNameContainer = document.createElement('div');
+                shortNameContainer.className = 'w-full sm:w-1/3';
+                shortNameContainer.innerHTML = `
+                    <label for="short-name-${commandCount}" class="block text-sm font-medium text-gray-700 mb-1">Short Name</label>
+                    <input type="text" id="short-name-${commandCount}" value="${shortName}" placeholder="${placeholderShortName || 'Short Name'}" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 transition-all text-gray-800">
+                `;
+
+                const commandContainer = document.createElement('div');
+                commandContainer.className = 'w-full sm:w-2/3 flex items-end gap-2';
+                commandContainer.innerHTML = `
+                    <div class="w-full">
+                        <label for="command-${commandCount}" class="block text-sm font-medium text-gray-700 mb-1">Full Command</label>
+                        <input type="text" id="command-${commandCount}" value="${command}" placeholder="${placeholderCommand || 'Full Command'}" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 transition-all text-gray-800">
+                    </div>
+                    <button class="remove-button p-2 text-white bg-red-500 rounded-md hover:bg-red-600 transition-colors shadow-sm flex-shrink-0" aria-label="Remove command">×</button>
+                `;
+
+                newRow.append(dragHandle, shortNameContainer, commandContainer);
+                
+                newRow.querySelectorAll('input').forEach(input => input.addEventListener('input', saveCommands));
+                
+                commandsContainer.appendChild(newRow);
+                commandCount++;
+            }
+
+            /**
+             * Loads commands from localStorage or initializes with default placeholders.
+             */
+            function loadCommands() {
+                const storedCommands = localStorage.getItem('crowdstrikeCommands');
+                if (storedCommands) {
+                    try {
+                        const commands = JSON.parse(storedCommands);
+                        if (commands.length > 0) {
+                            commands.forEach(cmd => addCommandRow(cmd.shortName, cmd.command));
+                        } else {
+                            addInitialCommands();
+                        }
+                    } catch (e) {
+                        console.error("Failed to parse stored commands:", e);
+                        addInitialCommands();
+                    }
+                } else {
+                    addInitialCommands();
+                }
+            }
+            
+            /** Adds the initial placeholder commands to the UI. */
+            function addInitialCommands() {
+                initialCommands.forEach(cmd => addCommandRow('', '', cmd.shortName, cmd.command));
+                saveCommands();
+            }
+            
+            /** The logic that will be embedded within the bookmarklet. */
+            function bookmarkletLogic() {
+                // This placeholder will be replaced with the actual commands object.
+                const commands = /*COMMANDS_START*/{}/*COMMANDS_END*/;
+
+                function findElementsAndRun(callback, retries = 20) {
+                    if (retries <= 0) {
+                        console.log("RTR Bookmarklet: Required elements not found after waiting.");
+                        return;
+                    }
+                    const commandInput = document.querySelector("#command-input");
+                    const runButton = document.querySelector('button[data-test-selector="run-button"]');
+                    if (commandInput && runButton) {
+                        callback(commandInput, runButton);
+                    } else {
+                        setTimeout(() => findElementsAndRun(callback, retries - 1), 300);
+                    }
+                }
+
+                findElementsAndRun((commandInput, runButton) => {
+                    const container = document.createElement("div");
+                    container.style.position = "relative";
+                    container.style.display = "inline-block";
+
+                    const menuButton = document.createElement("button");
+                    menuButton.innerHTML = "⬡";
+                    menuButton.title = "Commands";
+                    menuButton.style.cssText = "cursor:pointer; border:none; background:none; font-size:24px; margin-right:10px;";
+                    
+                    const menu = document.createElement("div");
+                    menu.style.cssText = "position:absolute; background:#333; border:1px solid #ccc; border-radius:4px; padding:5px 0; display:none; z-index:9999; min-width:200px; color:white;";
+
+                    Object.keys(commands).forEach(key => {
+                        const menuItem = document.createElement("div");
+                        menuItem.textContent = key;
+                        menuItem.style.cssText = "padding:5px 10px; cursor:pointer; white-space:nowrap;";
+                        menuItem.onmouseover = () => { menuItem.style.backgroundColor = '#555'; };
+                        menuItem.onmouseout = () => { menuItem.style.backgroundColor = 'transparent'; };
+                        menuItem.onclick = () => {
+                            executeCommand(commands[key]);
+                            toggleMenu(false);
+                        };
+                        menu.appendChild(menuItem);
+                    });
+
+                    container.append(menuButton, menu);
+                    commandInput.parentNode.insertBefore(container, commandInput);
+
+                    const toggleMenu = (show) => {
+                        menu.style.display = show ? "block" : "none";
+                    };
+
+                    menuButton.onclick = () => {
+                        const isVisible = menu.style.display === "block";
+                        toggleMenu(!isVisible);
+                        if (!isVisible) {
+                            menu.style.bottom = (container.getBoundingClientRect().height + 5) + "px";
+                            menu.style.left = "0px";
+                        }
+                    };
+
+                    document.addEventListener("click", (e) => {
+                        if (!container.contains(e.target)) {
+                            toggleMenu(false);
+                        }
+                    });
+
+                    function executeCommand(cmd) {
+                        commandInput.focus();
+                        commandInput.value = cmd;
+                        commandInput.dispatchEvent(new Event("input", { bubbles: true }));
+                        // Simulate a key press to ensure any listeners on the input field fire
+                        commandInput.dispatchEvent(new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true }));
+                        runButton.click();
+                    }
+                });
+            }
+
+            /** Generates the bookmarklet code from the UI inputs. */
+            function generateBookmarklet() {
+                const commandRows = document.querySelectorAll('.command-row');
+                const commands = {};
+
+                commandRows.forEach(row => {
+                    const shortNameInput = row.querySelector('input[id^="short-name-"]');
+                    const commandInput = row.querySelector('input[id^="command-"]');
+                    const shortName = shortNameInput.value.trim() || shortNameInput.placeholder.trim();
+                    const command = commandInput.value.trim() || commandInput.placeholder.trim();
+                    if (shortName && command) {
+                        commands[shortName] = command;
+                    }
+                });
+
+                const commandsObjectString = JSON.stringify(commands);
+                
+                let logicString = bookmarkletLogic.toString();
+                
+                logicString = logicString.replace('/*COMMANDS_START*/{}/*COMMANDS_END*/', `/*COMMANDS_START*/${commandsObjectString}/*COMMANDS_END*/`);
+                
+                logicString = logicString.slice(logicString.indexOf('{') + 1, logicString.lastIndexOf('}'));
+                logicString = logicString.replace(/\s{2,}/g, ' ').replace(/\n/g, '');
+
+                const finalBookmarklet = `javascript:(function(){${logicString}})();`;
+
+                bookmarkletOutput.value = finalBookmarklet;
+                dragLink.href = finalBookmarklet;
+
+                dragLink.classList.remove('hidden');
+                copyButton.classList.remove('hidden');
+                showCopyMessage('Bookmarklet generated! Drag the icon to your bookmarks bar.', 5000);
+            }
+
+            /**
+             * Handles pasting a bookmarklet to load its commands.
+             * @param {ClipboardEvent} event - The paste event.
+             */
+            function handlePaste(event) {
+                event.preventDefault();
+                const pastedText = event.clipboardData.getData('text');
+                
+                const startMarker = '/*COMMANDS_START*/';
+                const endMarker = '/*COMMANDS_END*/';
+                const startIndex = pastedText.indexOf(startMarker);
+                const endIndex = pastedText.indexOf(endMarker);
+
+                if (!pastedText.startsWith('javascript:') || startIndex === -1 || endIndex === -1) {
+                    showCopyMessage('Error: Pasted text is not a valid bookmarklet from this tool.', 5000);
+                    return;
+                }
+
+                const objectString = pastedText.substring(startIndex + startMarker.length, endIndex);
+                
+                try {
+                    const commands = JSON.parse(objectString);
+                    if (Object.keys(commands).length > 0) {
+                        commandsContainer.innerHTML = ''; // Clear existing rows
+                        Object.entries(commands).forEach(([shortName, command]) => {
+                            addCommandRow(shortName, command);
+                        });
+                        saveCommands();
+                        showCopyMessage('Commands loaded successfully!', 3000);
+                        debugParsedObject.textContent = JSON.stringify(commands, null, 2);
+                    } else {
+                        showCopyMessage('No commands found in the pasted bookmarklet.', 4000);
+                    }
+                } catch (e) {
+                    console.error("Parsing error:", e);
+                    showCopyMessage('Error: Failed to parse commands from the bookmarklet.', 5000);
+                    debugParsedObject.textContent = '{}';
+                }
+            }
+
+            /**
+             * Copies text to the clipboard using the legacy document.execCommand.
+             * This is a fallback for environments where the modern Clipboard API is blocked.
+             */
+            function copyToClipboard() {
+                const textToCopy = bookmarkletOutput.value;
+                if (!textToCopy) {
+                    showCopyMessage('Nothing to copy yet!', 3000);
+                    return;
+                }
+                
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = textToCopy;
+                tempTextArea.style.position = 'absolute';
+                tempTextArea.style.left = '-9999px';
+                document.body.appendChild(tempTextArea);
+                
+                tempTextArea.select();
+                try {
+                    document.execCommand('copy');
+                    showCopyMessage('Copied to clipboard!', 3000);
+                } catch (err) {
+                    console.error('Copy failed: ', err);
+                    showCopyMessage('Copy failed. Please copy manually.', 5000);
+                }
+                
+                document.body.removeChild(tempTextArea);
+            }
+            
+            /**
+             * Helper function to show a message and hide it after a delay.
+             * @param {string} message - The message to display.
+             * @param {number} duration - How long to display the message in milliseconds.
+             */
+            function showCopyMessage(message, duration = 3000) {
+                copyMessage.textContent = message;
+                copyMessage.className = message.toLowerCase().startsWith('error') 
+                    ? 'text-sm text-red-600 font-medium' 
+                    : 'text-sm text-green-600 font-medium';
+                copyMessage.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    if (copyMessage.textContent === message) {
+                        copyMessage.classList.add('hidden');
+                    }
+                }, duration);
+            }
+
+            /** Toggles the visibility of the debug section. */
+            function toggleDebugSection() {
+                const isHidden = debugSection.classList.contains('hidden');
+                debugSection.classList.toggle('hidden');
+                toggleDebugButton.textContent = isHidden ? 'Hide Debugging Output' : 'Show Debugging Output';
+            }
+
+            /**
+             * Shows a specific tab in the help modal.
+             * @param {string} tabId - The data-tab attribute of the tab to show.
+             */
+            function showTab(tabId) {
+                tabPanelsContainer.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+                document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+
+                helpTabsContainer.querySelectorAll('button').forEach(tab => {
+                    const isActive = tab.getAttribute('data-tab') === tabId;
+                    tab.classList.toggle('active-tab', isActive);
+                    tab.setAttribute('aria-selected', isActive);
+                });
+            }
+
+            // Event Listeners
+            addCommandButton.addEventListener('click', () => {
+                addCommandRow();
+                saveCommands();
+            });
+            generateButton.addEventListener('click', generateBookmarklet);
+            copyButton.addEventListener('click', copyToClipboard);
+            toggleDebugButton.addEventListener('click', toggleDebugSection);
+            helpButton.addEventListener('click', () => helpModal.classList.remove('hidden'));
+            closeHelpButton.addEventListener('click', () => helpModal.classList.add('hidden'));
+            helpModal.addEventListener('click', (e) => {
+                if (e.target.id === 'help-modal') helpModal.classList.add('hidden');
+            });
+            
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !helpModal.classList.contains('hidden')) {
+                    helpModal.classList.add('hidden');
+                }
+            });
+
+            helpTabsContainer.addEventListener('click', (e) => {
+                if (e.target.closest('button')) {
+                    showTab(e.target.closest('button').dataset.tab);
+                }
+            });
+
+            bookmarkletOutput.addEventListener('paste', handlePaste);
+
+            commandsContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('remove-button')) {
+                    e.target.closest('.command-row').remove();
+                    saveCommands();
+                }
+            });
+
+            // Drag and Drop Event Listeners
+            commandsContainer.addEventListener('dragstart', (e) => {
+                if (e.target.classList.contains('command-row')) {
+                    draggedItem = e.target;
+                    e.dataTransfer.effectAllowed = 'move';
+                    setTimeout(() => e.target.classList.add('dragging'), 0);
+                }
+            });
+
+            commandsContainer.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const targetElement = e.target.closest('.command-row');
+                if (targetElement && targetElement !== draggedItem) {
+                    const rect = targetElement.getBoundingClientRect();
+                    const next = (e.clientY - rect.top) / (rect.bottom - rect.top) > 0.5;
+                    commandsContainer.insertBefore(draggedItem, next ? targetElement.nextElementSibling : targetElement);
+                }
+            });
+
+            commandsContainer.addEventListener('dragend', () => {
+                if (draggedItem) {
+                    draggedItem.classList.remove('dragging');
+                    draggedItem = null;
+                    saveCommands();
+                }
+            });
+            
+            // Initial Load
+            loadCommands();
+            showTab('what-is');
+        });
+    </script>
+</body>
+</html>
